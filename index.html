@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Birthday Reminder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+        }
+
+        form {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        form input[type="text"],
+        form input[type="date"] {
+            padding: 6px;
+            flex: 1 1 200px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #addBtn {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        #checkBtn {
+            background-color: #2196f3;
+            color: white;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        /* Simple toast notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 12px;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Student Birthday Reminder</h1>
+
+    <!-- Form to maintain list of students and their DOB -->
+    <form id="studentForm">
+        <input type="text" id="nameInput" placeholder="Student Name" required />
+        <input type="date" id="dobInput" required />
+        <button type="submit" id="addBtn">Add Student</button>
+    </form>
+
+    <!-- Table to show list of students with DOB -->
+    <table>
+        <thead>
+        <tr>
+            <th>Student Name</th>
+            <th>Date of Birth</th>
+        </tr>
+        </thead>
+        <tbody id="studentTableBody">
+        <!-- Rows will be added using JavaScript -->
+        </tbody>
+    </table>
+
+    <!-- Button to check birthdays happening today -->
+    <button id="checkBtn">Check Birthdays Today</button>
+</div>
+
+<!-- Toast notification element -->
+<div id="toast"></div>
+
+<script>
+    // Array to maintain list of students with their date of birth
+    const students = [];
+
+    const studentForm = document.getElementById("studentForm");
+    const nameInput = document.getElementById("nameInput");
+    const dobInput = document.getElementById("dobInput");
+    const tableBody = document.getElementById("studentTableBody");
+    const checkBtn = document.getElementById("checkBtn");
+    const toast = document.getElementById("toast");
+
+    // Function to show toast notification
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        // hide after 3 seconds
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3000);
+    }
+
+    // Add student to list and table
+    studentForm.addEventListener("submit", function (event) {
+        event.preventDefault(); // stop page refresh
+
+        const name = nameInput.value.trim();
+        const dob = dobInput.value; // format: yyyy-mm-dd
+
+        if (!name || !dob) {
+            alert("Please enter both name and date of birth.");
+            return;
+        }
+
+        // Save to array
+        students.push({ name, dob });
+
+        // Add row to table
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        const dobCell = document.createElement("td");
+
+        nameCell.textContent = name;
+        dobCell.textContent = dob;
+
+        row.appendChild(nameCell);
+        row.appendChild(dobCell);
+        tableBody.appendChild(row);
+
+        // Clear inputs
+        nameInput.value = "";
+        dobInput.value = "";
+    });
+
+    // Compare dates and show notification for birthdays happening today
+    checkBtn.addEventListener("click", function () {
+        if (students.length === 0) {
+            alert("No students in the list.");
+            return;
+        }
+
+        const today = new Date();
+        const todayMonth = today.getMonth() + 1; // 0-based
+        const todayDate = today.getDate();
+
+        const todayBirthdays = [];
+
+        students.forEach(student => {
+            const [year, month, day] = student.dob.split("-");
+            if (parseInt(month) === todayMonth && parseInt(day) === todayDate) {
+                todayBirthdays.push(student.name);
+            }
+        });
+
+        if (todayBirthdays.length > 0) {
+            const message = "Today is birthday of: " + todayBirthdays.join(", ");
+            // Using toast notification
+            showToast(message);
+        } else {
+            // If you want, you can also use alert instead of toast
+            alert("No birthdays today.");
+        }
+    });
+</script>
+</body>
+</html>
